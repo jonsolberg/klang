@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<!-- Klang. Copyright (C) 2026 Jon Solberg. GNU General Public License v3 or later. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Klang tone matcher</title>
+<meta name="claude:search" content="Klang listens to an isolated guitar recording and suggests HX Stomp blocks and settings with a similar tone. You load a recording, set up the pedal, record yourself playing the same part, and it corrects the settings. Drawn like a chart recorder's paper strip. A guitar tone matcher and preset maker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfcf8,#10201d);--ink:light-dark(#16211f,#e6eee9);--grid:light-dark(#bcd9cd,#24443c);--line:light-dark(#8fbfae,#366357);--soft:light-dark(#51635d,#a3b8b0);--target:light-dark(#16211f,#f3f6f1);--heard:light-dark(#c8321f,#ff7a5e);--field:light-dark(#e6f1ea,#1a322d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans Condensed","Roboto Condensed","Arial Narrow",Arial,sans-serif;overflow-x:clip}
+main,header{max-width:1100px;margin:auto;padding:0 20px}
+header{padding-top:22px}h1{font-size:40px;line-height:1;margin:0;font-weight:600}h2{font-size:21px;line-height:1.2;margin:0 0 8px;font-weight:600}
+p{margin:6px 0;max-width:68ch}.soft{color:var(--soft)}
+button,.file,select,input{font:inherit;color:var(--ink);min-height:44px;border-radius:0;border:1px solid var(--ink);background:var(--bg);padding:0 14px}
+button,.file{cursor:pointer;display:inline-flex;align-items:center}button:hover,.file:hover{background:var(--field)}button.main{background:var(--ink);color:var(--bg)}button.rec{background:var(--heard);border-color:var(--heard);color:light-dark(#fff,#10201d)}
+button:disabled{opacity:.4;cursor:default}:focus-visible,.file:focus-within{outline:3px solid var(--heard);outline-offset:2px}
+.file input{position:absolute;opacity:0;width:1px;height:1px}input[type=number]{width:84px}
+svg{display:block;width:100%;height:clamp(230px,38vh,360px);border-block:1px solid var(--line);margin:18px 0 0}
+svg text{font-size:13px;fill:var(--soft)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>Klang</h1><p>Load an isolated guitar. Klang suggests an HX Stomp preset, then corrects it by listening to you through the pedal.</p></header>
+<svg id="chart" role="img" aria-label="Frequency balance of the recording and of your pedal"></svg>
+<main>
+<style>
+.steps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:0 48px;padding:22px 0 60px}
+section{padding-bottom:26px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.row label:not(.file){display:flex;gap:6px;align-items:center}
+#key{display:flex;gap:20px;flex-wrap:wrap;margin:8px 0 0}#key b{font-weight:600}#key i{display:inline-block;width:26px;height:0;border-top:3px solid var(--target);vertical-align:middle;margin-right:7px}#key .h i{border-color:var(--heard)}
+.block{border-top:1px solid var(--line);padding:11px 0}.block h3{font-size:17px;margin:0;font-weight:600}.block p{margin:2px 0 6px}
+.set{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;padding:0;list-style:none}.set b{font-variant-numeric:tabular-nums}
+#says{border-left:0;background:var(--field);padding:10px 14px}#says:empty{display:none}#says p{margin:4px 0}
+@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div id="key"><span><i></i><b>The recording</b></span><span class="h"><i></i><b>You through the pedal</b></span><span class="soft" id="far"></span></div>
+<div class="steps">
+<div>
+<section><h2>The recording</h2>
+<p class="soft" id="tinfo">An example made by the page. Load your own to begin.</p>
+<div class="row"><label class="file"><input type="file" id="tfile" accept="audio/*">Load the guitar</label></div>
+<div class="row"><label>From <input type="number" id="tfrom" min="0" step="1" value="0"> s</label><label>for <input type="number" id="tlen" min="5" max="120" step="1" value="30"> s</label></div>
+<p class="soft">Pick a stretch you can play yourself.</p></section>
+<section><h2>You through the pedal</h2>
+<p>Set the blocks up on the pedal and play the <b>same part</b>. Two or three rounds are usually enough.</p>
+<div class="row"><select id="dev" aria-label="Sound input"><option value="">Default input</option></select><button id="rec">Record</button><label class="file"><input type="file" id="hfile" accept="audio/*">Or load a file</label></div>
+<p class="soft" id="hinfo">Connect the HX Stomp by USB and choose it as the input. The sound stays on this device.</p>
+<div class="row"><button id="undo" disabled>Undo the last correction</button></div></section>
+<div id="says" role="status"></div>
+</div>
+<div><h2 id="rname">Suggested blocks</h2><div id="blocks"></div>
+<div class="row"><button class="main" id="copy">Copy settings</button><button id="save">Save recipe</button><label class="file" id="tpl"><input type="file" id="tplfile" accept=".hlx">Save as preset…</label></div>
+<p class="soft">To save a preset, choose any .hlx exported from your own HX Stomp. Klang keeps its layout and firmware version and puts in these blocks. Not tried on a real pedal yet.</p></div>
+</div>
+</main>
+<script src="src/klang.js"></script>
+<script>
+{
+const $ = i => document.getElementById(i), K = Klang, esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+let target = null, heard = null, recipe = null, past = [], sound = {}, AC;
+const say = (...a) => { $('says').innerHTML = a.filter(Boolean).map(t => `<p>${esc(t)}</p>`).join(''); };
+const UNIT = (k, v) => typeof v === 'boolean' ? (v ? 'on' : 'off') : /Hz$/.test(k) ? (v > 0 ? '+' : '') + v.toFixed(1) + ' dB' : k === 'Time' ? Math.round(v * 1000) + ' ms' : k === 'Mix' || k === 'Feedback' ? Math.round(v * 100) + ' %' : (v * 10).toFixed(1);
+const NAME = k => k.replace('62p5Hz', '62 Hz').replace(/(\d)(k?Hz)/, '$1 $2').replace('TempoSync1', 'Tempo sync');
+function chart() {
+  const s = $('chart'), w = s.clientWidth, h = s.clientHeight, L = 46, R = 14, T = 12, B = 30, B0 = K.BANDS[0], X = f => L + Math.log(f / B0) / Math.log(K.BANDS[20] / B0) * (w - L - R), top = 5 * Math.ceil(Math.max(15, ...(target ? target.balance : []), ...(heard ? heard.balance : [])) / 5), Y = v => T + (top - v) / (top + 30) * (h - T - B);
+  let o = ''; for (let d = 2; d < 5; d++) for (let k = 1; k < 10; k++) { const f = k * 10 ** (d - 1) * (d > 1 ? 1 : 1) * 1; if (f >= B0 && f <= 8063) o += `<path d="M${X(f)} ${T}V${h - B}" stroke="var(--${k === 1 ? 'line' : 'grid'})"/>`; }
+  for (let v = top; v >= -30; v -= 5) o += `<path d="M${L} ${Y(v)}H${w - R}" stroke="var(--${v === 0 ? 'line' : 'grid'})"/>` + (v % 10 === 0 ? `<text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${v}</text>` : '');
+  for (const [f, t] of [[100, '100'], [250, '250'], [500, '500'], [1000, '1k'], [2000, '2k'], [4000, '4k']]) o += `<text x="${X(f)}" y="${h - 9}" text-anchor="middle">${t}</text>`;
+  o += `<text x="${w - R}" y="${h - 9}" text-anchor="end">Hz</text><text x="6" y="${T + 10}">dB</text>`;
+  const line = (a, c, d) => a ? `<path d="${a.balance.map((v, i) => (i ? 'L' : 'M') + X(K.BANDS[i]).toFixed(1) + ' ' + Y(Math.max(-30, Math.min(top, v))).toFixed(1)).join('')}" fill="none" stroke="var(--${c})" stroke-width="${d}" stroke-linejoin="round"/>` : '';
+  s.innerHTML = o + line(heard, 'heard', 2.5) + line(target, 'target', 3);
+}
+function draw() {
+  chart(); const c = target && heard ? K.compare(target, heard) : null;
+  $('far').textContent = c ? `${c.balance.toFixed(1)} dB apart` : '';
+  $('rname').textContent = recipe.round ? `Blocks after round ${recipe.round}` : 'Suggested blocks';
+  $('blocks').innerHTML = recipe.blocks.map(b => `<div class="block"><h3>${esc(b.name)}</h3><p class="soft">${esc(b.why)}</p><ul class="set">${Object.entries(b.params).map(([k, v]) => `<li>${esc(NAME(k))} <b>${esc(UNIT(k, v))}</b></li>`).join('')}</ul></div>`).join('');
+  $('undo').disabled = !past.length;
+}
+const cut = (s, from, len) => { const a = Math.min(Math.floor(from * s.rate), s.x.length), b = Math.min(s.x.length, a + Math.floor(len * s.rate)); return s.x.slice(a, b); };
+function describe(a) { return `${a.seconds} s. Distortion ${Math.round(a.gain * 10)} of 10` + (a.delay.found ? `, echo at ${Math.round(a.delay.time * 1000)} ms` : ', no echo') + '.'; }
+function useTarget() { try { target = K.analyse(cut(sound, +$('tfrom').value || 0, +$('tlen').value || 30), sound.rate); heard = null; past = []; recipe = K.propose(target, { name: sound.name }); $('tinfo').textContent = `${sound.name}: ${describe(target)}`; say(...recipe.notes); draw(); } catch (e) { say(e.message); } }
+function useHeard(x, rate) { try { const h = K.analyse(x, rate), r = K.refine(recipe, target, h); heard = h; $('hinfo').textContent = 'You: ' + describe(h); if (!r.refused) { past.push(recipe); recipe = r; } say(...r.notes, r.refused ? '' : `It was ${r.error.balance} dB off. Change the settings on the pedal and play again.`); draw(); } catch (e) { say(e.message); } }
+const ctx = () => AC || (AC = new (window.AudioContext || webkitAudioContext)());
+async function load(f) { const b = await ctx().decodeAudioData(await f.arrayBuffer()), x = new Float32Array(b.length); for (let c = 0; c < b.numberOfChannels; c++) { const d = b.getChannelData(c); for (let i = 0; i < x.length; i++) x[i] += d[i] / b.numberOfChannels; } return { x, rate: b.sampleRate, name: f.name.replace(/\.[^.]+$/, '') }; }
+const pick = (id, fn) => $(id).onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; say('Listening…'); try { await fn(f); } catch (q) { say(q instanceof SyntaxError ? 'That file could not be read.' : q.name === 'EncodingError' ? 'That sound file could not be read. Try a WAV or MP3.' : q.message); } };
+pick('tfile', async f => { sound = await load(f); $('tfrom').value = 0; useTarget(); }); pick('hfile', async f => { const s = await load(f); useHeard(s.x, s.rate); });
+$('tfrom').onchange = $('tlen').onchange = useTarget;
+let live = null;
+$('rec').onclick = async () => {
+  if (live) { const l = live; live = null; l.node.disconnect(); l.stream.getTracks().forEach(t => t.stop()); $('rec').textContent = 'Record'; $('rec').classList.remove('rec'); const n = l.parts.reduce((s, p) => s + p.length, 0), x = new Float32Array(n); let at = 0; for (const p of l.parts) { x.set(p, at); at += p.length; } return useHeard(x, AC.sampleRate); }
+  try {
+    const id = $('dev').value, stream = await navigator.mediaDevices.getUserMedia({ audio: Object.assign({ echoCancellation: false, noiseSuppression: false, autoGainControl: false }, id ? { deviceId: { exact: id } } : {}) });
+    await ctx().resume(); const src = AC.createMediaStreamSource(stream), node = AC.createScriptProcessor(4096, 2, 1), parts = [];
+    node.onaudioprocess = e => { const a = e.inputBuffer.getChannelData(0), b = e.inputBuffer.numberOfChannels > 1 ? e.inputBuffer.getChannelData(1) : a, m = new Float32Array(a.length); for (let i = 0; i < m.length; i++) m[i] = (a[i] + b[i]) / 2; parts.push(m); $('hinfo').textContent = `Recording, ${Math.floor(parts.length * 4096 / AC.sampleRate)} s. Tap Stop when you're done.`; };
+    src.connect(node); node.connect(AC.destination); live = { node, stream, parts }; $('rec').textContent = 'Stop'; $('rec').classList.add('rec'); devices();
+  } catch (e) { say("Recording isn't available here. Record in another program and load the file instead."); }
+};
+async function devices() { try { const l = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === 'audioinput' && d.label && d.deviceId !== 'default'), v = $('dev').value; if (l.length) { $('dev').innerHTML = '<option value="">Default input</option>' + l.map(d => `<option value="${esc(d.deviceId)}">${esc(d.label)}</option>`).join(''); $('dev').value = v; } } catch (e) {} }
+$('undo').onclick = () => { recipe = past.pop(); say('Went back one round.'); draw(); };
+const text = () => recipe.blocks.map(b => b.name + ': ' + (Object.entries(b.params).map(([k, v]) => NAME(k) + ' ' + UNIT(k, v)).join(', ') || 'as it is')).join('\n');
+$('copy').onclick = () => navigator.clipboard.writeText(text()).then(() => say('Copied.'), () => say(...text().split('\n')));
+async function give(name, body) { const b = new Blob([body], { type: 'application/json' }); try { const d = window.claude && claude.use ? await claude.use('downloads') : null; if (d) { await d.save({ filename: name, data: b }); return; } } catch (e) { return say('It was not saved.'); } const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }
+const fname = () => (recipe.name || 'klang').replace(/[^\w åäöÅÄÖ-]+/g, ' ').trim().slice(0, 40) || 'klang';
+$('save').onclick = () => give(fname() + '.json', JSON.stringify(recipe, null, 2));
+pick('tplfile', async f => { const doc = K.toHlx(recipe, JSON.parse(await f.text())); say('Preset made. Import it in HX Edit and check it there first.'); await give(fname() + '.hlx', JSON.stringify(doc, null, 1)); });
+// an example, so the page shows what it does: plucked strings through a simple overdrive and an echo
+{ const rate = 22050, n = rate * 14, x = new Float32Array(n), riff = [40, 47, 52, 55, 57, 55, 52, 47]; let seed = 1; const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647 - .5;
+  for (let k = 0; k * .25 < 12; k++) for (const u of k % 4 ? [0] : [0, 7]) { const p = Math.round(rate / (440 * 2 ** ((riff[k % 8] + u - 69) / 12))), b = Float32Array.from({ length: p }, rnd); let l = 0; for (let i = Math.round(k * .25 * rate), j = 0; i < n && j < rate * 1.2; i++, j++) { const v = b[j % p]; x[i] += v; b[j % p] = .996 * (v + l) / 2; l = v; } }
+  let a = 0, c = 0; for (let i = 0; i < n; i++) { const v = Math.tanh(x[i] * 5); a += .5 * (v - a); c += .5 * (a - c); x[i] = c; } const d = Math.round(.38 * rate); const y = Float32Array.from(x, (v, i) => v + (i >= d ? .35 * x[i - d] : 0));
+  sound = { x: y, rate, name: 'Example' }; useTarget(); $('tinfo').textContent = 'An example made by the page. Load your own to begin.'; }
+const ro = new ResizeObserver(chart); ro.observe($('chart')); devices();
+}
+</script>
+</body>
+</html>

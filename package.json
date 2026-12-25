@@ -1,0 +1,9 @@
+{
+  "name": "klang",
+  "version": "0.1.0",
+  "description": "Suggests an HX Stomp preset from an isolated guitar",
+  "main": "src/klang.js",
+  "bin": { "klang": "klang.js" },
+  "license": "GPL-3.0-or-later",
+  "author": "Jon Solberg"
+}
