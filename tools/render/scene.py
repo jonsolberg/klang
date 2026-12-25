@@ -108,14 +108,19 @@ if what in ('brit2204','plexi','us','essex','cali'):
     cloth=mat('cloth',rough=.9,img='cloth_'+look,scale=(.42,.42) if look!='essex' else (.5,.5),bump=('cloth_'+look+'_b',.7,.02),spec=.2)
     panel=mat('panel',rough=.36,metal=.55 if look in('brit','cali') else .15,img='p_'+look,coat=.15)
     pipe={'brit':mat('pg',(.72,.6,.36),.4),'us':mat('pw',(.8,.8,.77),.35),'essex':mat('pe',(.62,.42,.17),.28,1),'cali':mat('pc',(.03,.03,.03),.35)}[look]
-    corner=CHROME if look in('cali','us') else mat('cor',(.014,.014,.014),.3)
+    corner=CHROME if look in('cali','us') else mat('cor',(.02,.02,.021),.27,coat=.2)
     def cabinet(z,h,d,holes):
-        box(AX,0,z,7.6,d,h,tolex,.2,6,cut=holes)
+        body=box(AX,0,z,7.6,d,h,tolex,.2,6,cut=holes); vs=[body.matrix_world@v.co for v in body.data.vertices]; y0=min(q.y for q in vs)
+        rad=min(v.x for v in vs if v.y<y0+1e-4)-(AX-3.8); print('rounding',round(rad,3))   # what the bevel really became
+        # corner protectors: a shell in the shape of the cabinet itself, cut round, so it wraps front, side and top
+        e=.032
         for sx in(-1,1):
             for sz in(0,1):
-                q=.62; x=AX+sx*(3.8-q/2+.025); zz=z+(h-q/2+.025 if sz else q/2-.025)
-                box(x,-.03,zz-q/2,q,q,q,corner,.19,6); 
-                screw(x+sx*.09,-.032,zz-(1 if sz else -1)*.09+0,.045)
+                c=box(AX,-e,z-e,7.6+2*e,d+2*e,h+2*e,corner,rad+e,10); c.modifiers.clear(); cx,cz=AX+sx*3.8,z+(h if sz else 0)
+                bpy.ops.mesh.primitive_uv_sphere_add(segments=96,ring_count=48,radius=.54,location=(cx,0,cz)); k=bpy.context.object
+                q=c.modifiers.new('i','BOOLEAN'); q.operation='INTERSECT'; q.object=k; q.solver='EXACT'; apply(c); bpy.data.objects.remove(k)
+                q=c.modifiers.new('b','BEVEL'); q.width=.012; q.segments=3; q.limit_method='ANGLE'; q.angle_limit=math.radians(40); smooth(c); w=c.modifiers.new('w','WEIGHTED_NORMAL'); w.keep_sharp=False
+                screw(cx-sx*.22,-e,cz-(1 if sz else -1)*.22,.058)
     # cab 6.0 high on feet, head 3.4 on top
     for sx in(-1,1):
         for y in(.4,2.9): box(AX+sx*3,y,0,.5,.5,.17,RUB,.04)
