@@ -1,6 +1,6 @@
 # The pictures
 
-The amps, pedals and meter in `img/` are 3D models rendered with Blender. To make them again (about 35 minutes on two cores):
+The amps, pedals and meter in `img/` are 3D models rendered with Blender. The guitars are pictures by Jon Solberg (`tex/guitar.png`, `tex/guitar2.png`). To make them again (about 35 minutes on two cores):
 
     pip install bpy numpy pillow playwright
     bash all.sh

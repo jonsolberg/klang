@@ -156,31 +156,12 @@ if what in ('brit2204','plexi','us','essex','cali'):
     me=bpy.data.meshes.new('f'); me.from_pydata([(-30,-16,0),(30,-16,0),(30,5,0),(-30,5,0)],[],[(0,1,2,3)]); u=me.uv_layers.new()
     for i,c in enumerate([(0,0),(60/24,0),(60/24,21/12),(0,21/12)]): u.data[i].uv=c
     add(bpy.data.objects.new('f',me),mat('floor',rough=.42,img='floor',bump=('floor_b',.35,.03),coat=.12))
-    # ---- the guitar, hanging on the wall
-    GX,GZ=4.6,1.75; pts=[(.0,0),(-1.05,.12),(-1.62,.75),(-1.55,1.55),(-1.2,2.2),(-1.22,2.75),(-1.5,3.45),(-1.18,3.95),(-.78,3.6),(-.42,3.3),(.3,3.22),(.62,3.3),(1.05,3.72),(1.3,3.5),(1.22,2.9),(1.15,2.3),(1.42,1.6),(1.6,.95),(1.15,.2)]
-    gy=3.9
-    burst=mat('burst',(.6,.3,.05),.16,coat=1); nt=burst.node_tree; n,l=nt.nodes,nt.links; gr=n.new('ShaderNodeTexGradient'); gr.gradient_type='SPHERICAL'; tc=n.new('ShaderNodeTexCoord'); mp=n.new('ShaderNodeMapping'); mp.inputs['Location'].default_value=(-GX*.42,-(GZ+1.75)*.36,0); mp.inputs['Scale'].default_value=(.42,.36,.42); l.new(tc.outputs['Object'],mp.inputs[0]); l.new(mp.outputs[0],gr.inputs[0]); cr=n.new('ShaderNodeValToRGB'); e=cr.color_ramp.elements; e[0].position=.12; e[0].color=(.012,.006,.003,1); e[1].position=.62; e[1].color=(.75,.36,.05,1); q=e.new(.32); q.color=(.28,.05,.01,1); l.new(gr.outputs[0],cr.inputs[0]); l.new(cr.outputs[0],n['Principled BSDF'].inputs['Base Color'])
-    shape([(GX+x,GZ+zz) for x,zz in pts],gy,.42,burst,.1); f=gy-.21
-    shape([(GX+x,GZ+zz) for x,zz in [(-.2,1.1),(-.75,1.35),(-.95,2.0),(-.8,2.75),(-.95,3.2),(-.6,3.2),(-.3,3.12),(.32,3.05),(.7,3.05),(.85,2.7),(.72,2.1),(.75,1.5),(.35,1.05)]],f-.012,.03,mat('guard',(.75,.7,.58),.25,coat=.4),.008)
-    neck=mat('neck',(.45,.24,.09),.3,coat=.5); fb=mat('fb',(.035,.016,.009),.42)
-    x12=lambda nn:(GZ+1.0)+6.3*2**(-nn/12); top=x12(0)
-    box(GX,f-.1,GZ+2.75,.54,.3,top-GZ-2.7,neck,.06); box(GX,f-.16,GZ+2.62,.54,.08,top-GZ-2.62,fb,.015)
-    for i in range(1,23): box(GX,f-.185,x12(i),.53,.03,.022,STEEL,0)
-    box(GX,f-.2,top,.54,.06,.05,CREAM,.01)
-    for i in(3,5,7,9,12,15,17,19):
-        for dx in ((-.13,.13) if i==12 else (0,)): lathe(GX+dx,f-.16,(x12(i)+x12(i-1))/2,[(.045,0),(.045,.004),(.001,.005)],CREAM,20)
-    shape([(GX+x,top+zz) for x,zz in [(-.27,0),(-.42,.35),(-.4,1.1),(-.3,1.5),(0,1.42),(.3,1.5),(.4,1.1),(.42,.35),(.27,0)]],f+.02,.16,neck,.03)
-    for i in range(6):
-        sx=-1 if i<3 else 1; zt=top+.4+(i%3)*.33; lathe(GX+sx*.24,f-.06,zt,[(.07,0),(.07,.02),(.035,.03),(.035,.16),(.03,.17),(.001,.17)],CHROME,24); box(GX+sx*.55,f,zt-.07,.2,.08,.14,CREAM,.03); tube([(GX+sx*.4,f+.04,zt),(GX+sx*.5,f+.04,zt)],.025,CHROME)
-        k=(i if i<3 else 8-i); xs=-.2+.08*k; zt2=zt
-        tube([(GX+xs*1.15,f-.13,GZ+1.0),(GX+xs*.95,f-.25,top),(GX+sx*.21,f-.15,zt)],.0085+.0028*(5-k),STEEL,smoothit=False)
-    for zz in(1.45,2.2):
-        box(GX,f-.09,GZ+zz,.86,.1,.4,CHROME,.07); box(GX,f-.1,GZ+zz+.07,.7,.06,.26,BLACK,.05)
-        for i in range(6): lathe(GX-.2+.08*i,f-.1,GZ+zz+.2,[(.025,0),(.02,.012),(.001,.014)],CHROME,14)
-    box(GX,f-.1,GZ+.88,.72,.12,.22,CHROME,.03); box(GX,f-.08,GZ+.5,.62,.1,.12,CHROME,.04)
-    for x,zz in((.85,1.25),(1.1,.85),(.75,.62)): lathe(GX+x,f,GZ+zz,[(.15,0),(.15,.04),(.12,.06),(.115,.2),(.1,.22),(.001,.22)],BLACK,40,.05)
-    box(GX,3.95,top-.12,.95,.7,.12,BLACK,.04); 
-    for s in(-1,1): box(GX+s*.42,3.62,top-.16,.12,.3,.24,RUB,.05)
+    # ---- the guitars on the wall: Jon's own pictures (tex/guitar.png, tex/guitar2.png), hung as they are
+    GX,GZ=4.6,1.5; PX=9.1/2775; gy=4.12; hang=mat('hang',(.10,.05,.03),.5)
+    for f,x,w,h,k,nut in(('guitar',GX,929,2775,PX,478),('guitar2',7.9,872,2527,9.0/2527,350)):
+        gm=mat(f,rough=.55,img=f,spec=.25); nt=gm.node_tree; im=next(q for q in nt.nodes if q.type=='TEX_IMAGE'); im.extension='CLIP'; nt.links.new(im.outputs['Alpha'],nt.nodes['Principled BSDF'].inputs['Alpha'])
+        plane(x,gy,GZ,w*k,h*k,gm); nz=GZ+(h-nut)*k; box(x,4.3,nz-.12,.3,.32,.45,hang,.03)
+        for q in(-1,1): tube([(x+q*.05,4.4,nz),(x+q*.27,4.25,nz-.05),(x+q*.285,gy-.1,nz-.04),(x+q*.285,gy-.17,nz+.05)],.04,RUB)
     # ---- cables: guitar to the floor, floor to the amp's input, amp to cab
     if CABLES:
         for o in bpy.data.objects:
@@ -189,9 +170,10 @@ if what in ('brit2204','plexi','us','essex','cali'):
         cb=mat('cb',(.013,.013,.014),.42,spec=.5); jx,jz=AX-3,pz+1.02
         lathe(jx,.02,jz,[(.13,0),(.13,.1),(.15,.12),(.15,.5),(.12,.56),(.075,.6),(.07,.85),(.05,.87)],CHROME,40)
         tube([(jx,-.75,jz),(jx-.02,-1.0,jz-.06),(jx-.06,-1.16,jz-.5),(jx-.16,-.95,jz-2.2),(jx-.02,-.62,jz-4.4),(jx+.1,-.58,.95),(jx+.14,-.68,.4),(jx+.2,-.95,.16),(jx+.28,-1.5,.09),(jx+.3,-2.6,.09),(jx+.2,-5,.075),(jx+.65,-9,.075),(jx+1.1,-14,.075),(jx+1.4,-20,.075)],.07,cb)
-        gx,gz=GX+1.5,GZ+.62
-        o=lathe(0,0,0,[(.19,0),(.19,.035),(.15,.05),(.135,.055),(.135,.42),(.115,.45),(.075,.47),(.065,.62)],CHROME,40); o.rotation_euler=(0,0,math.pi/2); o.location=(gx-.02,gy,gz)
-        tube([(gx+.55,gy,gz),(gx+.78,gy-.02,gz-.1),(gx+.86,gy+.05,gz-.7),(gx+.84,gy+.02,1.1),(gx+.8,gy-.1,.45),(gx+.76,gy-.32,.16),(gx+.66,gy-.8,.09),(gx+.3,gy-2.2,.09),(gx-.35,gy-4.5,.075),(gx+.1,-5,.075),(gx+.3,-9,.075),(gx+.25,-14,.075),(gx+.2,-20,.075)],.07,cb)
+        # the plug sits in the jack of the oval plate and follows the socket's own slant
+        jk=Vector((GX+(720-464.5)*PX,gy-.03,GZ+(2775-2504)*PX)); dr=Vector((.62,-.55,-.52)).normalized(); at=lambda q: tuple(jk+dr*q)
+        o=lathe(0,0,0,[(.001,-.02),(.088,-.02),(.095,0),(.095,.34),(.085,.38),(.072,.4),(.068,.52)],CHROME,48); o.rotation_mode='QUATERNION'; o.rotation_quaternion=Vector((0,-1,0)).rotation_difference(dr); o.location=jk
+        gx=GX+1.5; tube([at(.44),at(.7),(gx-.02,gy-.8,GZ-.1),(gx+.16,gy-.85,.8),(gx+.36,gy-1.15,.27),(gx+.5,gy-1.9,.1),(gx+.5,gy-3.2,.08),(gx+.42,gy-5.5,.075),(gx+.32,-5,.075),(gx+.28,-9,.075),(gx+.24,-14,.075),(gx+.2,-20,.075)],.07,cb)
         tube([(AX+3.3,2.75,z+1.3),(AX+3.95,2.85,z+1.15),(AX+4.28,2.95,z+.35),(AX+4.24,3.3,z-.9),(AX+3.9,3.62,z-1.5),(AX+3.4,3.7,z-1.6)],.09,cb)
     # ---- light and camera
     world((.35,.5,.6),.2)
