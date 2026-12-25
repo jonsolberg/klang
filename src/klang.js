@@ -212,7 +212,7 @@
     const blocks = [], notes = [];
     blocks.push(block('amp', a.amp, a.name, { Drive: round(mix(a.drive[0], a.drive[1], t), 2), Bass: .5, Mid: .5, Treble: .5, Presence: .5 }, `The distortion sounds like ${a.about}.`));
     blocks.push(block('cab', a.cab, cabName(a.cab), {}, 'A usual cab for this amp, with its normal settings.'));
-    blocks.push(block('eq', 'HD2_EQGraphic10Band', '10 Band Graphic', tidy(sliders(target.balance.map((v, k) => v - USUAL[k]), .5)), 'Moves the frequency balance half way towards the recording. Listening to the pedal does the rest.'));
+    blocks.push(block('eq', 'HD2_EQGraphic10Band', '10 Band Graphic', tidy(sliders(target.balance.map((v, k) => v - USUAL[k]), .5)), 'Half way to the balance of the recording. Hearing the pedal does the rest.'));
     if (target.delay.found) {
       const d = target.delay;
       blocks.push(block('delay', 'HD2_DelaySimpleDelay', 'Simple Delay', { Time: d.time, TempoSync1: false, Feedback: d.feedback, Mix: round(d.level / (1 + d.level), 2) }, `An echo after ${Math.round(d.time * 1000)} ms.`));
