@@ -11,18 +11,18 @@
 [hidden]{display:none!important}*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--text);font:17px/1.45 Familjen,"Segoe UI",sans-serif}
 main{max-width:860px;margin:auto;padding:28px 24px 60px}h1,h2,p{margin:0}h1{font-size:42px;letter-spacing:-.04em;line-height:1}h2{font-size:23px;letter-spacing:-.02em}a{color:inherit}.soft{color:var(--soft)}
 header{display:flex;flex-wrap:wrap;gap:4px 20px;align-items:baseline;justify-content:space-between}
-section{margin-top:30px;border-top:1px solid var(--line);padding-top:20px}section>p,.row{margin-top:10px}
+section{margin-top:30px;border-top:1px solid var(--line);padding-top:20px}section>p{margin-top:10px}
 button,.file,select,input[type=number]{font:inherit;font-weight:600;color:var(--text);min-height:46px;border-radius:7px;border:1px solid #42575b;background:#16272a;padding:0 16px}
-button,.file{cursor:pointer;display:inline-flex;align-items:center}button:hover:enabled,.file:hover{border-color:currentColor}button:disabled{opacity:.4;cursor:default}.go{background:var(--go);border-color:var(--go);color:var(--ink)}
-:focus-visible,.file:focus-within{outline:3px solid var(--text);outline-offset:2px}.file input{position:absolute;opacity:0;width:1px;height:1px}input[type=number]{width:92px}select{max-width:100%}option{background:#16272a}
-.row{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}.row label:not(.file){display:flex;gap:8px;align-items:center;flex-wrap:wrap}input[type=checkbox]{width:22px;height:22px;accent-color:var(--go)}
+button,.file{cursor:pointer;display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.15}button:hover:enabled,.file:hover{border-color:currentColor}button:disabled{opacity:.4;cursor:default}.go{background:var(--go);border-color:var(--go);color:var(--ink)}
+:focus-visible,.file:focus-within{outline:3px solid var(--text);outline-offset:2px}.file input{position:absolute;opacity:0;width:1px;height:1px}input[type=number],select{width:100%}option{background:#16272a}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px;align-items:end;margin-top:14px}.f{display:grid;gap:4px;font-size:15px;color:var(--soft)}.f select,.f input{font-size:17px}.all{grid-column:1/-1}.tick{display:flex;gap:10px;align-items:center;min-height:46px;line-height:1.2}input[type=checkbox]{flex:none;margin:0;width:22px;height:22px;accent-color:var(--go)}
 .pick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px}.pick button{justify-content:center;min-height:58px;font-size:19px;padding:0 6px}.pick [aria-pressed=true]{background:var(--text);color:var(--ink);border-color:var(--text)}
 .say{margin-top:12px;padding-left:14px;border-left:4px solid var(--line)}.say.ok{border-color:var(--ok)}.say.bad{border-color:var(--bad)}.say:empty{display:none}
 ol{list-style:none;margin:16px 0 0;padding:0}ol li{display:grid;grid-template-columns:20px 1fr auto;gap:2px 14px;align-items:center;padding:13px 0;border-top:1px solid var(--line)}li:first-child{border-top:0}
 .lamp{width:16px;height:16px;border-radius:50%;background:#26383b}.lamp.run{background:var(--go);animation:p 1s infinite alternate}.lamp.ok{background:var(--ok)}.lamp.bad{background:var(--bad)}@keyframes p{to{opacity:.3}}
-li b{font-size:18px}li p{grid-column:2}li .out{color:var(--text)}.more{grid-column:2/4;display:flex;flex-wrap:wrap;gap:8px 16px;margin-top:8px}.more:empty{display:none}figure{margin:0;width:136px;font-size:15px}figure svg{display:block;width:100%;height:52px;background:var(--card);border-radius:4px}figure.no{color:var(--bad)}.tag{background:var(--card);border-radius:4px;padding:3px 9px;font-size:15px}.tag.no{color:var(--bad)}
+li button{width:84px;justify-content:center;grid-row:1/3;grid-column:3}li b{font-size:18px}li p{grid-column:2}li .out{color:var(--text)}.more{grid-column:2/4;display:grid;grid-template-columns:repeat(auto-fill,minmax(136px,1fr));gap:10px;margin-top:8px}.more:empty{display:none}figure{margin:0;font-size:15px}figure svg{display:block;width:100%;height:52px;background:var(--card);border-radius:4px}figure.no{color:var(--bad)}.tag{background:var(--card);border-radius:4px;padding:3px 9px;font-size:15px}.tag.no{color:var(--bad)}
 progress{width:100%;height:10px;accent-color:var(--go);margin-top:14px}
-@media(max-width:560px){main{padding:20px 16px 50px}.pick button{font-size:16px}li{grid-template-columns:18px 1fr!important}li button{grid-column:2;justify-self:start;margin-top:6px}.more{grid-column:1/3}}
+@media(max-width:560px){main{padding:20px 16px 50px}.pick button{font-size:16px}.grid{grid-template-columns:repeat(2,1fr)}#find,.wide,.tick,#all,#chrow{grid-column:1/-1}.last{order:9;grid-column:1/-1}.more{grid-column:1/4;grid-template-columns:repeat(2,1fr)}}
 @media(prefers-reduced-motion:reduce){.lamp.run{animation:none}}
 </style>
 </head>
@@ -32,21 +32,21 @@ progress{width:100%;height:10px;accent-color:var(--go);margin-top:14px}
 <div class="pick" id="pick"><button data-id="hx">HX Stomp</button><button data-id="iridium">Iridium</button><button data-id="tonex">TONEX One</button></div>
 
 <section><h2>1. Connect the pedal</h2><p id="how"></p>
-<div class="row" id="hxrow"><label class="file"><input type="file" id="tpl" accept=".hlx">Make the 5 bench presets…</label><label><input type="checkbox" id="iface">Sound through an audio interface instead of USB</label><label>First bench preset is in <select id="first"></select></label></div>
-<div class="row"><button class="go" id="connect">Connect</button><button id="simulate">Use a simulated pedal</button><label id="portrow" hidden>MIDI port <select id="port"></select></label><label id="chrow">MIDI channel <select id="ch"></select></label></div>
+<div class="grid" id="hxrow"><label class="file"><input type="file" id="tpl" accept=".hlx">Make presets…</label><label class="f">First bench preset<select id="first"></select></label><label class="tick"><input type="checkbox" id="iface">Use an audio interface</label></div>
+<div class="grid"><button class="go" id="connect">Connect</button><button id="simulate">Simulated pedal</button><label class="f" id="chrow">MIDI channel<select id="ch"></select></label><label class="f all" id="portrow" hidden>MIDI port<select id="port"></select></label></div>
 <p class="say" id="csay" role="status"></p></section>
 
 <section><h2>2. Connect the sound</h2><p id="wire"></p>
-<div class="row"><button id="find">Find sound devices</button><label>Play to <select id="out"><option value="">-</option></select></label><label>channels <select id="outch"></select></label></div>
-<div class="row"><label>Record from <select id="in"><option value="">-</option></select></label><label>channels <select id="inch"></select></label><label>Level <input type="number" id="level" value="-12" min="-60" max="-1"> dB</label></div>
+<div class="grid"><button id="find">Find sound devices</button><label class="f">Play to<select id="out"><option value="">-</option></select></label><label class="f">Channels<select id="outch"></select></label>
+<label class="f last">Level in dB<input type="number" id="level" value="-12" min="-60" max="-1"></label><label class="f">Record from<select id="in"><option value="">-</option></select></label><label class="f">Channels<select id="inch"></select></label></div>
 <p class="say" id="asay" role="status"></p></section>
 
 <section><h2>3. Test</h2><p class="soft">Turn your speakers down first. Each recording takes about 7 seconds.</p>
-<div class="row"><button class="go" id="all" disabled>Run the first four</button><button id="stop" disabled>Stop</button><button id="report" disabled>Save report</button></div>
+<div class="grid"><button class="go" id="all" disabled>Run the first four</button><button id="stop" disabled>Stop</button><button id="report" disabled>Save report</button></div>
 <ol id="tests"></ol></section>
 
 <section><h2>4. Record training data</h2><p class="soft">Random settings, each saved with its recording. Start with 200. You can use your own dry guitar clips, about 6 seconds each.</p>
-<div class="row"><label>Recordings <input type="number" id="count" value="200" min="1" max="20000"></label><label class="file"><input type="file" id="dry" accept="audio/*" multiple>Use my own clips…</label><button class="go" id="collect" disabled>Choose folder and start</button></div>
+<div class="grid"><label class="f">Recordings<input type="number" id="count" value="200" min="1" max="20000"></label><label class="file"><input type="file" id="dry" accept="audio/*" multiple>Use my own clips…</label><button class="go wide" id="collect" disabled>Choose folder and start</button></div>
 <progress id="bar" max="1" value="0" hidden></progress><p class="say" id="dsay" role="status"></p></section>
 <p class="soft" style="margin-top:34px">Free and open source, GPL v3. Not tried on real pedals yet. <a href="https://github.com/jonsolberg/klang">Source on GitHub</a> · <a href="https://ko-fi.com/jonsolberg">Support me on Ko-fi</a></p>
 </main>
@@ -55,7 +55,7 @@ progress{width:100%;height:10px;accent-color:var(--go);margin-top:14px}
 {
 const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'), B = Bench;
 const INFO = {
-  hx: { how: 'Export any preset from HX Edit and load it here. You get five presets back. Import them in a row on the pedal, then choose where the first one is. Unsaved changes in the preset you are on will be lost.', wire: 'USB is enough: the guitar is played into USB 5/6 and recorded from USB 1/2. If your computer only shows two channels, use an audio interface: its output to the pedal\'s input, and the pedal\'s output to its input. Then tick the box above before making the presets.', out: 4, wait: 500, settle: 80 },
+  hx: { how: 'Export any preset from HX Edit and load it here. You get five presets back. Import them in a row on the pedal, then choose where the first one is. Unsaved changes in the preset you are on will be lost.', wire: 'USB is enough: the guitar is played into USB 5/6 and recorded from USB 1/2. If your computer only shows two channels, use an audio interface: its output to the pedal\'s input, and the pedal\'s output to its input. Then tick the box in step 1 before making the presets.', out: 4, wait: 500, settle: 80 },
   iridium: { how: 'Connect the USB port. Save your sound as a favourite or preset first: the tests turn the knobs.', wire: 'The Iridium has no sound over USB. Use an audio interface: its output to the pedal\'s input, and the pedal\'s output to its input.', out: 0, wait: 350, settle: 60 },
   tonex: { how: 'Connect the USB port and close the TONEX software. All 20 presets are read and copied first, and everything is put back afterwards.', wire: 'Try USB first: choose the TONEX One for both. If nothing comes back, use an audio interface: its output to the pedal\'s input, and the pedal\'s output to its input.', out: 0, wait: 600, settle: 80 }
 };
