@@ -34,7 +34,7 @@ header{padding-top:32px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px
 /* the room: a rendered photo; the settings lie on top of it */
 .room{position:relative;overflow:clip;height:calc(var(--W)*.5364);--W:clamp(1100px,118vw,1560px)}
 .stage{position:absolute;top:0;left:calc(50% - var(--W)/2);width:var(--W);height:100%;container-type:inline-size}
-.photo,.photo img{position:absolute;inset:0;width:100%;height:100%}.photo img[hidden]{display:none}.photo{-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent,#000 12%,#000 84%,transparent);mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent,#000 12%,#000 84%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
+.photo,.photo img{position:absolute;inset:0;width:100%;height:100%}.photo img[hidden]{display:none}#leads{position:absolute;inset:0;width:100%;height:100%;filter:saturate(.3)}.photo{-webkit-mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent,#000 12%,#000 84%,transparent);mask:linear-gradient(90deg,transparent,#000 14%,#000 86%,transparent),linear-gradient(transparent,#000 12%,#000 84%,transparent);-webkit-mask-composite:source-in;mask-composite:intersect}
 .photo .gear{inset:0 auto 0 20%;width:40.8%;-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent)}
 .at{position:absolute;width:0;height:0}
 /* a line on the knob, and a mark where it stood */
@@ -51,7 +51,7 @@ header{padding-top:32px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px
 .rug::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--bg),#0a121400 90px calc(100% - 90px),var(--bg)),linear-gradient(90deg,#0a1214d9,#0a121400 26% 70%,#0a1214e6),radial-gradient(60% 80% at 38% 20%,#ffd9a01f,#0000)}
 .pedals{display:flex;flex-direction:row-reverse;justify-content:center;gap:calc(var(--u)*.42);--u:min(104px,calc((100vw - 24px)/8.6))}.pedals.three{--u:min(104px,calc((100vw - 24px)/12))}
 .pedal{position:relative;flex:none;width:calc(var(--u)*2.9);height:calc(var(--u)*5);--o:calc(var(--u)*.235);--t:max(2.5px,calc(var(--u)*.030));--h:#1b1510}.pedal.eq{width:calc(var(--u)*4.1)}.pedal.reverb{--h:#f3efe4}
-.pedal>img{position:absolute;inset:0;width:100%;height:100%}.plug{position:absolute!important;inset:auto!important;width:calc(var(--u)*.9)!important;height:calc(var(--u)*1.1)!important;top:calc(var(--u)*2.87)!important}.plug.l{left:calc(var(--u)*-.35)!important;clip-path:inset(0 37.5% 0 0)}.plug.r{right:calc(var(--u)*-.35)!important;clip-path:inset(0 0 0 37.5%)}#cords{position:absolute;inset:0;width:100%;height:100%;z-index:-2;overflow:hidden}
+.pedal>img{position:absolute;inset:0;width:100%;height:100%}.plug{position:absolute!important;inset:auto!important;width:calc(var(--u)*.9)!important;height:calc(var(--u)*1.1)!important;top:calc(var(--u)*2.87)!important}.plug.l{left:calc(var(--u)*-.35)!important;clip-path:inset(0 37.5% 0 0)}.plug.r{right:calc(var(--u)*-.35)!important;clip-path:inset(0 0 0 37.5%)}#cords{position:absolute;inset:0;width:100%;height:100%;z-index:-1;overflow:hidden}
 .pedal .tape{font-size:calc(var(--u)*.145)}.pedal.eq .tape{font-size:calc(var(--u)*.130);padding:0 .25em}
 .cap{position:absolute;width:9%;translate:-50% -50%;filter:drop-shadow(2px 4px 3px #000c)}.cap img{display:block;width:100%}
 @keyframes slide{from{top:var(--f)}}.moved.cap{animation:slide 1.1s .25s cubic-bezier(.4,0,.2,1) backwards}
@@ -80,7 +80,7 @@ header{padding-top:32px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px
 <div id="says" role="status"></div>
 <div class="top"><h2 id="rname"></h2><button id="undo" disabled>Undo the last correction</button></div>
 </div>
-<div class="room"><div class="stage"><div class="photo"><img src="img/room.webp" alt=""><img class="gear" id="gear" alt="" hidden><img src="img/cables.webp" alt=""></div><div id="amp"></div></div></div>
+<div class="room"><div class="stage"><div class="photo"><img src="img/room.webp" alt=""><img class="gear" id="gear" alt="" hidden></div><img id="leads" src="img/cables.webp" alt=""><div id="amp"></div></div></div>
 <div class="rug"><svg id="cords" aria-hidden="true"></svg><div class="pedals" id="pedals"></div></div>
 <div class="end w">
 <ul class="why" id="why"></ul>
@@ -123,8 +123,8 @@ function controls(b, was, fresh) {
 function cords() {
   const s = $('cords'), R = s.getBoundingClientRect(), list = [...$('pedals').children]; if (!list.length) return;
   const st = document.querySelector('.stage').getBoundingClientRect(), u = list[0].getBoundingClientRect().height / 5, at = list.map(e => { const b = e.getBoundingClientRect(); return { l: b.left - R.left + .08 * u, r: b.right - R.left - .08 * u, y: b.top - R.top + 3.74 * u, top: b.top - R.top, end: b.bottom - R.top }; });
-  const stacked = at.length > 1 && at[1].top > at[0].top + u, W = R.width, first = at[0], last = at[at.length - 1], gx = Math.min(W - .12 * u, st.left - R.left + st.width * .845), ax = Math.max(.12 * u, st.left - R.left + st.width * .27), out = Math.min(first.r + .85 * u, W - .1 * u), left = Math.max(last.l - .85 * u, .1 * u), p = [];
-  p.push(`M${gx} -20C${gx} ${first.y * .45} ${out + .15 * u} ${first.y * .5} ${out} ${first.y}S${first.r} ${first.y + .75 * u} ${first.r} ${first.y - .1 * u}`);
+  const stacked = at.length > 1 && at[1].top > at[0].top + u, W = R.width, first = at[0], last = at[at.length - 1], gx = Math.min(W - .12 * u, st.left - R.left + st.width * .8485), ax = Math.max(.12 * u, st.left - R.left + st.width * .2711), out = Math.min(first.r + .85 * u, W - .1 * u), left = Math.max(last.l - .85 * u, .1 * u), p = [];
+  p.push(`M${gx - .3 * u} ${-.24 * u}L${gx} 0C${gx + .62 * u} ${.5 * u} ${out + .15 * u} ${first.y * .5} ${out} ${first.y}S${first.r} ${first.y + .75 * u} ${first.r} ${first.y - .1 * u}`);
   for (let i = 1; i < at.length; i++) { const a = at[i - 1], b = at[i];
     if (!stacked) p.push(`M${a.l} ${a.y - .1 * u}C${a.l + .04 * u} ${a.y + .95 * u} ${b.r - .1 * u} ${b.y + .75 * u} ${b.r} ${b.y - .1 * u}`);
     else { const g = (a.end + b.top) / 2, o = Math.min(b.r + .5 * u, W - .1 * u); p.push(`M${a.l} ${a.y - .1 * u}C${a.l} ${g} ${a.l + .3 * u} ${g} ${W / 2} ${g}S${o + .1 * u} ${g + .2 * u} ${o} ${b.y - .2 * u}S${b.r} ${b.y + .6 * u} ${b.r} ${b.y - .1 * u}`); } }
