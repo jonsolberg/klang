@@ -222,7 +222,7 @@ def hexnut(x,y,z,r0,h,m,hole,ch=.035,turn=0):
 def foot(x,z):
     turned=mat('turned',(.62,.62,.61),.26,1); nut=mat('nut',(.72,.72,.71),.2,1,noise=(9,.05,.02,'noise')); ch=mat('ch',(.86,.86,.87),.045,1); thr=mat('thr',(.5,.5,.5),.3,1)
     # washer, turned on a lathe: fine rings and a sunk middle
-    prof=[(.385,0),(.385,.022),(.375,.034),(.365,.036)]; r=.365
+    prof=[(.318,0),(.318,.022),(.312,.032),(.304,.036)]; r=.304
     while r>.27: prof+=[(r-.004,.031),(r-.008,.036)]; r-=.008
     lathe(x,D,z,prof+[(.25,.03)],turned,128)
     hexnut(x,D-.03,z,.315,.12,nut,.2,turn=math.radians(11))
