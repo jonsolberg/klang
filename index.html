@@ -28,7 +28,7 @@ svg text{font-size:13px;fill:var(--soft)}
 <svg id="chart" role="img" aria-label="Frequency balance of the recording and of your pedal"></svg>
 <main>
 <style>
-.steps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:0 48px;padding:22px 0 60px}
+.steps{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:0 48px;padding:22px 0 24px}
 section{padding-bottom:26px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}.row label:not(.file){display:flex;gap:6px;align-items:center}
 #key{display:flex;gap:20px;flex-wrap:wrap;margin:8px 0 0}#key b{font-weight:600}#key i{display:inline-block;width:26px;height:0;border-top:3px solid var(--target);vertical-align:middle;margin-right:7px}#key .h i{border-color:var(--heard)}
 .block{border-top:1px solid var(--line);padding:11px 0}.block h3{font-size:17px;margin:0;font-weight:600}.block p{margin:2px 0 6px}
@@ -55,6 +55,7 @@ section{padding-bottom:26px}.row{display:flex;flex-wrap:wrap;gap:8px;align-items
 <div class="row"><button class="main" id="copy">Copy settings</button><button id="save">Save recipe</button><label class="file" id="tpl"><input type="file" id="tplfile" accept=".hlx">Save as preset…</label></div>
 <p class="soft">To save a preset, choose any .hlx exported from your own HX Stomp. Klang keeps its layout and firmware version and puts in these blocks. Not tried on a real pedal yet.</p></div>
 </div>
+<p class="soft" style="padding-bottom:40px">Free and open source, GPL v3. <a href="https://github.com/jonsolberg/klang" style="color:inherit">Source on GitHub</a> · <a href="https://ko-fi.com/jonsolberg" style="color:inherit">Support me on Ko-fi</a></p>
 </main>
 <script src="src/klang.js"></script>
 <script>

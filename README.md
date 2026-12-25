@@ -6,7 +6,9 @@ Experimental: tested with real guitar through simulated amps, not yet on a real 
 
 ## Use
 
-Open `index.html` in a browser, or with [Node](https://nodejs.org) on Windows or Ubuntu:
+**[Open Klang](https://jonsolberg.github.io/klang/)** in Chrome, Edge or Firefox. The sound stays on your device.
+
+Or with [Node](https://nodejs.org) on Windows or Ubuntu:
 
 ```
 node klang.js match guitar.wav --template exported.hlx
