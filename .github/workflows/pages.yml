@@ -24,7 +24,7 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir -p site/src && cp index.html LICENSE site/ && cp src/klang.js site/src/ && cp -r img site/
+      - run: mkdir -p site/src && cp index.html bench.html LICENSE site/ && cp src/klang.js src/bench.js site/src/ && cp -r img bench site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

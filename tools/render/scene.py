@@ -99,6 +99,8 @@ def screw(x,y,z,r=.06,m=STEEL):
     lathe(x,y,z,[(r,0),(r,.02),(r*.8,.035),(0.001,.04)],m,24); t=random.uniform(0,3)
     for k in (0,math.pi/2):
         o=box(0,0,0,r*1.2,.01,r*.24,HOLE,0); o.location=(x,y-.041,z); o.rotation_euler=(0,t+k,0)
+CABLES=what=='cables'
+if CABLES: what='brit2204'
 if what in ('brit2204','plexi','us','essex','cali'):
     L=dict(brit2204=('brit','Brit 2204','yellowtail',.92,(.8,.77,.68),.3,0,1.55),plexi=('brit','Brit Plexi Brt','yellowtail',.92,(.8,.77,.68),.3,0,1.55),us=('us','US Deluxe Nrm','yellowtail',.86,(.82,.82,.8),.28,0,1.6),essex=('essex','Essex A30','limelight',.66,(.83,.62,.3),.25,1,1.6),cali=('cali','Cali Rectifire','michroma',.44,(.82,.82,.8),.28,0,2.2))[what]
     look=L[0]; AX=-2.3
@@ -174,6 +176,18 @@ if what in ('brit2204','plexi','us','essex','cali'):
     for x,zz in((.85,1.25),(1.1,.85),(.75,.62)): lathe(GX+x,f,GZ+zz,[(.15,0),(.15,.04),(.12,.06),(.115,.2),(.1,.22),(.001,.22)],BLACK,40,.05)
     box(GX,3.95,top-.12,.95,.7,.12,BLACK,.04); 
     for s in(-1,1): box(GX+s*.42,3.62,top-.16,.12,.3,.24,RUB,.05)
+    # ---- cables: guitar to the floor, floor to the amp's input, amp to cab
+    if CABLES:
+        for o in bpy.data.objects:
+            if o.type in('MESH','CURVE','FONT'): o.is_shadow_catcher=True
+        S.render.film_transparent=True; S.render.image_settings.color_mode='RGBA'
+        cb=mat('cb',(.013,.013,.014),.42,spec=.5); jx,jz=AX-3,pz+1.02
+        lathe(jx,.02,jz,[(.13,0),(.13,.1),(.15,.12),(.15,.5),(.12,.56),(.075,.6),(.07,.85),(.05,.87)],CHROME,40)
+        tube([(jx,-.75,jz),(jx-.02,-1.0,jz-.06),(jx-.06,-1.16,jz-.5),(jx-.16,-.95,jz-2.2),(jx-.02,-.62,jz-4.4),(jx+.12,-.55,.75),(jx+.16,-.85,.16),(jx+.3,-2.4,.075),(jx+.2,-5,.075),(jx+.65,-9,.075),(jx+1.1,-14,.075)],.07,cb)
+        gx,gz=GX+1.5,GZ+.62
+        o=lathe(0,0,0,[(.19,0),(.19,.035),(.15,.05),(.135,.055),(.135,.42),(.115,.45),(.075,.47),(.065,.62)],CHROME,40); o.rotation_euler=(0,0,math.pi/2); o.location=(gx-.02,gy,gz)
+        tube([(gx+.55,gy,gz),(gx+.78,gy-.02,gz-.1),(gx+.86,gy+.05,gz-.7),(gx+.8,gy+.1,.7),(gx+.72,gy-.25,.1),(gx+.3,gy-2,.075),(gx-.35,gy-4.5,.075),(gx+.1,-5,.075),(gx+.3,-9,.075),(gx+.2,-14,.075)],.07,cb)
+        tube([(AX+3.3,2.75,z+1.3),(AX+3.95,2.85,z+1.15),(AX+4.28,2.95,z+.35),(AX+4.24,3.3,z-.9),(AX+3.9,3.62,z-1.5),(AX+3.4,3.7,z-1.6)],.09,cb)
     # ---- light and camera
     world((.35,.5,.6),.2)
     area((-9,-13,15),(-1.5,0,5),5,2700,(1,.88,.72)); area((13,-12,8),(2,2,4),7,650,(.62,.8,1)); area((1.0,1.2,14.5),(1.2,4.6,5.5),2.4,420,(1,.8,.55)); area((-2,-22,4),(-2,0,4),8,620,(1,.95,.88),3)
@@ -212,11 +226,12 @@ if what in('eq','delay','reverb'):
             X=-w/2+x/400; zk=h/2-330/400; lathe(X,D,zk,[(.27,0),(.27,.05),(.245,.08),(.225,.42),(.2,.46),(.17,.46)],ck,64,.06); lathe(X,D,zk,[(.175,.455),(.175,.47),(.16,.48),(.001,.48)],tp,64); mark(f'k{i}',(X,D-.48,zk)); mark(f'v{i}',(X,D,h/2-1.43))
     foot(0,h/2-3.5); led(0,h/2-2.88)
     for sx in(-1,1): jack(sx,sx*w/2,h/2-2.95)
-if what=='cable':
-    stage(1.1,1.7,220,False)
-    for sx in(-1,1):
-        o=lathe(sx*.2,-.38,.35,[(.15,0),(.17,.03),(.17,.2),(.15,.23),(.001,.23)],CHROME,48); q=lathe(0,0,0,[(.055,0),(.055,.2)],CHROME,24); q.rotation_euler=(0,0,sx*math.pi/2); q.location=(sx*.33,-.5,.35)
-    tube([(-.2,-.5,.25),(-.21,-.5,-.05),(-.1,-.42,-.42),(.0,-.4,-.5),(.1,-.42,-.42),(.21,-.5,-.05),(.2,-.5,.25)],.055,mat('cb',(.012,.012,.013),.42))
+if what in('plugl','plugr'):
+    stage(.9,1.1,300); sx=1 if what=='plugl' else -1   # plugl goes into a jack on its right
+    nk=mat('nk',(.6,.6,.6),.36,1); q=lathe(0,0,0,[(.085,0),(.085,.13),(.075,.14)],CHROME,32); q.rotation_euler=(0,0,sx*math.pi/2); q.location=(sx*.1,-.5,.12)
+    box(-sx*.02,-.66,-.13,.26,.32,.46,nk,.09,8); lathe(-sx*.02,-.655,.12,[(.05,0),(.045,.008),(.001,.01)],STEEL,24)
+    o=lathe(0,0,0,[(.085,0),(.08,.04),(.07,.1),(.068,.2),(.056,.24)],BLACK,32); o.rotation_euler=(-math.pi/2,0,0); o.rotation_euler=(math.pi/2,0,0); o.location=(-sx*.02,-.5,-.12)
+    bpy.context.view_layer.update()
 if what=='cap':
     stage(.44,.3,400,False); cc=mat('cc',(.72,.65,.5),.32,coat=.4); box(0,-.4,-.115,.36,.4,.23,cc,.045,6)
     for k in(-.07,.07): box(0,-.405,k-.008,.3,.03,.016,HOLE,0)

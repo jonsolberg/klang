@@ -20,6 +20,10 @@ node klang.js serve
 
 Play the **same part** as the recording when you correct. Other notes change the sound more than the amp does.
 
+## Test bench
+
+**[Klang Bench](https://jonsolberg.github.io/klang/bench.html)** plays a dry guitar through an HX Stomp, Strymon Iridium or TONEX One, checks that every control works, and records training data. Use Chrome or Edge on a computer. It has simulated pedals too.
+
 ## In your own program
 
 [`src/klang.js`](src/klang.js) is one file without dependencies, for browsers, WebViews, workers and Node:
@@ -33,13 +37,15 @@ const { recipe: safe } = Klang.check(recipe, catalog)   // only what the pedal r
 
 ## Tests
 
+`node test/bench.js` runs the bench against simulated pedals.
 `node test/loop.js <folder>` and `node test/echo.js <folder>`, with a folder of dry guitar WAV files.
 `node tools/train.js <folder>` teaches it to judge distortion again.
 
 ## Credits
 
 - [GuitarJam](https://huggingface.co/datasets/Julian-br/GuitarJam) by Julian-br (CC0): dry guitar for training and tests
-- [helix-modeler](https://github.com/jasonhamilton/helix-modeler) by Jason Hamilton (MIT): plate reverb measurements, and the lessons from its tests
+- [TonexOneController](https://github.com/Builty/TonexOneController) by Builty (Apache 2.0) and [tonex_controller](https://github.com/vit3k/tonex_controller) by vit3k: how to talk to the TONEX One
+- [helix-modeler](https://github.com/jasonhamilton/helix-modeler) by Jason Hamilton (MIT): plate reverb measurements, and the lessons from its tests, and how to send sound through the HX Stomp over USB
 
 ## Support
 
