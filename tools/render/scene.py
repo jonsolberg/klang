@@ -204,13 +204,44 @@ def stage(w,h,ppu,catch=True):
     cam.location=(0,-20,0); cam.rotation_euler=(math.pi/2,0,0); cam.data.type='ORTHO'; cam.data.ortho_scale=max(w,h); S.render.resolution_x,S.render.resolution_y=int(w*ppu),int(h*ppu)
     if catch: o=plane(0,0,-10,30,20,mat('c',(.06,.03,.03),1)); o.is_shadow_catcher=True
     world((.85,.86,.88),.25); area((-5,-6.5,7),(0,0,0),3.2,900,(1,.9,.78)); area((7,-5,-1),(0,0,0),3,170,(.72,.85,1),7); area((0,-4.5,9),(0,0,0),7,330,(1,.96,.9),1.5); area((-8,-9,-3),(0,0,0),1.2,90,(1,1,1),8)
+def room():
+    """Only the metal and the lacquer see this room; the light on the pedals stays as it is."""
+    import numpy as np
+    e=np.load(T+'env.npy')[::-1]; h,w=e.shape[:2]; im=bpy.data.images.new('env',w,h,float_buffer=True,is_data=True); im.pixels.foreach_set(np.dstack([e,np.ones((h,w),'float32')]).ravel()); im.update()
+    n,l=W.node_tree.nodes,W.node_tree.links; bg=n['Background']; t=n.new('ShaderNodeTexEnvironment'); t.image=im; b2=n.new('ShaderNodeBackground'); l.new(t.outputs[0],b2.inputs[0]); lp=n.new('ShaderNodeLightPath'); mx=n.new('ShaderNodeMixShader'); l.new(lp.outputs['Is Glossy Ray'],mx.inputs[0]); l.new(bg.outputs[0],mx.inputs[1]); l.new(b2.outputs[0],mx.inputs[2]); l.new(mx.outputs[0],n['World Output'].inputs[0])
+def hexnut(x,y,z,r0,h,m,hole,ch=.035,turn=0):
+    """A nut with rounded corners: a hexagon met by a cone, as on a real one."""
+    n,seg=5,180; v,f=[],[]; ap=r0*math.cos(math.pi/6)
+    def R(t): return ap/math.cos((t-turn+math.pi/6)%(math.pi/3)-math.pi/6)
+    rows=[(lambda t:R(t),0),(lambda t:R(t),lambda t:h-.012-ch*max(0,(R(t)-r0*.93)/(r0*.07))),(lambda t:min(R(t)-.012,r0*.93),h),(lambda t:hole+.03,h),(lambda t:hole,h-.02),(lambda t:hole,0)]
+    for rr,hh in rows:
+        for i in range(seg): t=2*math.pi*i/seg; q=rr(t); o=hh(t) if callable(hh) else hh; v.append((x+q*math.cos(t),y-o,z+q*math.sin(t)))
+    for k in range(len(rows)-1):
+        for i in range(seg): j=(i+1)%seg; f.append((k*seg+i,k*seg+j,(k+1)*seg+j,(k+1)*seg+i))
+    me=bpy.data.meshes.new('nut'); me.from_pydata(v,[],f); o=add(bpy.data.objects.new('nut',me),m); smooth(o); q=o.modifiers.new('e','EDGE_SPLIT'); q.split_angle=math.radians(24)
 def foot(x,z):
-    lathe(x,D,z,[(.36,0),(.36,.03),(.3,.035)],STEEL,64); lathe(x,D+0,z,[(.3,.03),(.3,.13),(.27,.16),(.2,.16)],CHROME,6); lathe(x,D,z,[(.2,.15),(.2,.24),(.19,.25),(.175,.25),(.175,.44),(.16,.49),(.1,.525),(.001,.535)],CHROME,64)
-def led(x,z): lathe(x,D,z,[(.095,0),(.095,.03),(.075,.05),(.06,.05)],CHROME,40); lathe(x,D,z,[(.06,.03),(.055,.08),(.035,.11),(.001,.12)],mat('led',(1,.01,.003),.2,emit=1.3),32)
+    turned=mat('turned',(.62,.62,.61),.26,1); nut=mat('nut',(.72,.72,.71),.2,1,noise=(9,.05,.02,'noise')); ch=mat('ch',(.86,.86,.87),.045,1); thr=mat('thr',(.5,.5,.5),.3,1)
+    # washer, turned on a lathe: fine rings and a sunk middle
+    prof=[(.385,0),(.385,.022),(.375,.034),(.365,.036)]; r=.365
+    while r>.27: prof+=[(r-.004,.031),(r-.008,.036)]; r-=.008
+    lathe(x,D,z,prof+[(.25,.03)],turned,128)
+    hexnut(x,D-.03,z,.315,.12,nut,.2,turn=math.radians(11))
+    # threaded collar
+    prof=[(.2,.0)]; o=.1
+    while o<.235: prof+=[(.2,o),(.187,o+.011)]; o+=.022
+    lathe(x,D,z,prof+[(.195,.245),(.187,.255),(.168,.256),(.166,.2)],thr,96); lathe(x,D,z,[(.168,.21),(.001,.21)],HOLE,48)
+    # the button: straight sides, a soft edge and a domed top
+    prof=[(.157,.2),(.157,.40),(.1565,.415)]
+    for k in range(1,9): t=k/8*math.radians(62); prof.append((.127+.0295*math.cos(t),.415+.0295*math.sin(t)))
+    r1,o1=prof[-1]
+    for k in range(1,15): q=1-k/14; prof.append((max(.0008,r1*q),o1+.038*(1-q*q)))
+    lathe(x,D,z,prof,ch,128)
+def led(x,z): lathe(x,D,z,[(.095,0),(.095,.03),(.075,.05),(.06,.05)],CHROME,40); lathe(x,D,z,[(.06,.03),(.055,.08),(.035,.11),(.001,.12)],mat('led',(.9,.004,.001),.12,emit=.75),32)
 def jack(sx,x,z):
     o=lathe(0,0,0,[(.17,0),(.17,.06),(.12,.07),(.12,.14),(.07,.14),(.07,.02),(.001,.02)],CHROME,6); o.rotation_euler=(0,0,sx*math.pi/2); o.location=(x,-.5,z)
 if what in('eq','delay','reverb'):
-    w={'eq':3.4}.get(what,2.2); h=4.3; dp=.95; stage(w+.7,h+.7,220); D=-dp
+    w={'eq':3.4}.get(what,2.2); h=4.3; dp=.95; stage(w+.7,h+.7,220); room(); D=-dp
+    if len(a)>4 and a[4]=='foot': S.render.use_border=S.render.use_crop_to_border=True; S.render.border_min_x,S.render.border_max_x,S.render.border_min_y,S.render.border_max_y=.2,.8,.08,.46; S.render.resolution_percentage=200
     paint=mat('paint',rough=.33,img=what,coat=.55,noise=(55,.05,.01,'noise'))
     cut=[(-1.7+(155+i*150)/400,h/2-.425-1.30,.075,1.3,.35) for i in range(8)] if what=='eq' else None
     b=box(0,-dp,-h/2,w,dp-.03,h,paint,.11,8,cut); uvfront(b,-w/2,-h/2,w,h); box(0,-.05,-h/2+.03,w-.06,.05,h-.06,BLACK,.02)

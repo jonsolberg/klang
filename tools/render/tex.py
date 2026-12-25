@@ -37,3 +37,9 @@ for r,c in ((44,(196,170,120)),(41,(24,58,66)),(27,(196,170,120)),(24,(158,84,42
 p[d2<9]=(196,170,120); p[d2<6]=(24,58,66)
 p=np.tile(p,(3,3,1))*(1+.34*(R.random((g*3,g*3,1))-.5))*(.82+.36*noise(g*3,g*3,3,70))[...,None]
 b=p.repeat(k,0).repeat(k,1); n=b.shape[0]; y,x=np.mgrid[0:n,0:n]; kn=(1-((x%k-1.5)/2.4)**2*.8)*(1-(((y+(x//k%2)*2)%k-1.5)/2.4)**2*.9); b*=(.42+.7*kn)[...,None]*(1+.2*(R.random((n,n,1))-.5)); Image.fromarray(np.clip(b*.86,0,255).astype('uint8')).filter(ImageFilter.GaussianBlur(.6)).save('rug.png')
+# what the chrome sees: a dim room, a softbox up to the left, a window to the right, a dark floor
+W,H=1024,512; v,u=np.mgrid[0:H,0:W]; el=90-(v+.5)/H*180; az=(u+.5)/W
+b=np.interp(el,[-90,-35,-8,4,30,90],[.05,.10,.16,.34,.42,.55]); im=np.stack([b*1.0,b*.98,b*.95],-1)
+soft=lambda x,a,c,s: 1/(1+np.exp(-(x-a)/s))/(1+np.exp((x-c)/s))
+for a0,a1,s0,e0,e1,s1,c in ((.80,.94,.004,22,62,1.2,(6.5,6,5.2)),(.565,.60,.003,-30,55,1.5,(2.2,2.7,3.2)),(.68,.79,.006,66,84,1.5,(3,2.9,2.7)),(.70,.86,.01,-62,-48,2,(.9,.45,.25))): im+=(soft(az,a0,a1,s0)*soft(el,e0,e1,s1))[...,None]*np.array(c)
+np.save('tex/env.npy',im.astype('float32'))
