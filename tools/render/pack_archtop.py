@@ -3,12 +3,13 @@ import json,base64,sys,numpy as np
 d=json.load(open(sys.argv[1])); B=lambda s,t: np.frombuffer(base64.b64decode(s),t)
 lin=lambda h: np.array([(lambda c:c/12.92 if c<=.04045 else((c+.055)/1.055)**2.4)(int(h[i:i+2],16)/255) for i in(1,3,5)],'f4')
 BURST='f0c046 edba42 ebb73f e8b23a e4ac35 e0a530 d99b29 d29021 ca8519 c37914 b96e0e ac5e0a 9b4a09 863609 702608 561b08 3b1408 1e110d'.split()
-METAL={'bracket','strings','jack','strap_button','back_strap_button','tailpiece','toggle'}
+METAL={'bracket','strings','jack','jack_washer','strap_button','back_strap_button','tailpiece','toggle'}
 def kind(n,c):
     c=c.lstrip('#').lower()
     if n=='body': return 'dark' if c=='1a0f0a' else 'lacquer'
-    if n=='toggle' and c=='d98a1c': return 'amber'
-    if n.startswith('tuner'): return 'metal' if c=='cfcdc6' else 'amber'
+    if n=='toggle_tip' or n.startswith('button'): return 'amber'
+    if c in('1c1b19','1d1c1b','2c2c2e'): return 'dark'   # holes and gaps in the metal parts
+    if n.startswith('tuner'): return 'metal'
     if n.startswith('knobs'): return 'amber'
     if n in METAL or c in('cfcabb','c9c6bd','9a9184','b8b2a2'): return 'metal'
     if n=='neck': return 'lacquer'

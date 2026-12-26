@@ -156,12 +156,6 @@ if what in ('brit2204','plexi','us','essex','cali'):
     me=bpy.data.meshes.new('f'); me.from_pydata([(-30,-16,0),(30,-16,0),(30,5,0),(-30,5,0)],[],[(0,1,2,3)]); u=me.uv_layers.new()
     for i,c in enumerate([(0,0),(60/24,0),(60/24,21/12),(0,21/12)]): u.data[i].uv=c
     add(bpy.data.objects.new('f',me),mat('floor',rough=.42,img='floor',bump=('floor_b',.35,.03),coat=.12))
-    # ---- the guitars on the wall: Jon's own pictures (tex/guitar.png, tex/guitar2.png), hung as they are
-    GX,GZ=4.6,1.5; PX=9.1/2775; gy=4.12; hang=mat('hang',(.10,.05,.03),.5)
-    for f,x,w,h,k,nut in(('guitar',GX,929,2775,PX,478),('guitar2',7.9,872,2527,9.0/2527,350)):
-        gm=mat(f,rough=.55,img=f,spec=.25); nt=gm.node_tree; im=next(q for q in nt.nodes if q.type=='TEX_IMAGE'); im.extension='CLIP'; nt.links.new(im.outputs['Alpha'],nt.nodes['Principled BSDF'].inputs['Alpha'])
-        plane(x,gy,GZ,w*k,h*k,gm); nz=GZ+(h-nut)*k; box(x,4.3,nz-.12,.3,.32,.45,hang,.03)
-        for q in(-1,1): tube([(x+q*.05,4.4,nz),(x+q*.27,4.25,nz-.05),(x+q*.285,gy-.1,nz-.04),(x+q*.285,gy-.17,nz+.05)],.04,RUB)
     # ---- the guitars on the wall: Jon's own picture (tex/guitar.png) and Jon's own 3D model (tex/archtop.npz)
     GX,GZ=4.6,1.5; PX=9.1/2775; gy=4.12; hang=mat('hang',(.10,.05,.03),.5)
     gm=mat('guitar',rough=.55,img='guitar',spec=.25); nt=gm.node_tree; im=next(q for q in nt.nodes if q.type=='TEX_IMAGE'); im.extension='CLIP'; nt.links.new(im.outputs['Alpha'],nt.nodes['Principled BSDF'].inputs['Alpha'])
