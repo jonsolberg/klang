@@ -2,6 +2,10 @@
 
 Listens to an isolated guitar and suggests a **Line 6 HX Stomp** preset with a similar tone. Then it listens to you through the pedal and corrects itself.
 
+[![Klang: the suggested amp, cab and pedals with their settings](img/screenshot.webp)](https://jonsolberg.github.io/klang/)
+
+You see the rig as it would stand in the room: amp, cab and pedals, with every knob where it should be. After a correction, what to turn is marked. Save it as an `.hlx` preset, or set it by hand.
+
 Experimental: tested with real guitar through simulated amps, not yet on a real pedal.
 
 ## Use
@@ -45,7 +49,7 @@ const { recipe: safe } = Klang.check(recipe, catalog)   // only what the pedal r
 
 - [GuitarJam](https://huggingface.co/datasets/Julian-br/GuitarJam) by Julian-br (CC0): dry guitar for training and tests
 - [TonexOneController](https://github.com/Builty/TonexOneController) by Builty (Apache 2.0) and [tonex_controller](https://github.com/vit3k/tonex_controller) by vit3k: how to talk to the TONEX One
-- [helix-modeler](https://github.com/jasonhamilton/helix-modeler) by Jason Hamilton (MIT): plate reverb measurements, and the lessons from its tests, and how to send sound through the HX Stomp over USB
+- [helix-modeler](https://github.com/jasonhamilton/helix-modeler) by Jason Hamilton (MIT): plate reverb measurements, lessons from its tests, and how to send sound through the HX Stomp over USB
 
 ## Support
 

@@ -162,6 +162,22 @@ if what in ('brit2204','plexi','us','essex','cali'):
         gm=mat(f,rough=.55,img=f,spec=.25); nt=gm.node_tree; im=next(q for q in nt.nodes if q.type=='TEX_IMAGE'); im.extension='CLIP'; nt.links.new(im.outputs['Alpha'],nt.nodes['Principled BSDF'].inputs['Alpha'])
         plane(x,gy,GZ,w*k,h*k,gm); nz=GZ+(h-nut)*k; box(x,4.3,nz-.12,.3,.32,.45,hang,.03)
         for q in(-1,1): tube([(x+q*.05,4.4,nz),(x+q*.27,4.25,nz-.05),(x+q*.285,gy-.1,nz-.04),(x+q*.285,gy-.17,nz+.05)],.04,RUB)
+    # ---- the guitars on the wall: Jon's own picture (tex/guitar.png) and Jon's own 3D model (tex/archtop.npz)
+    GX,GZ=4.6,1.5; PX=9.1/2775; gy=4.12; hang=mat('hang',(.10,.05,.03),.5)
+    gm=mat('guitar',rough=.55,img='guitar',spec=.25); nt=gm.node_tree; im=next(q for q in nt.nodes if q.type=='TEX_IMAGE'); im.extension='CLIP'; nt.links.new(im.outputs['Alpha'],nt.nodes['Principled BSDF'].inputs['Alpha'])
+    plane(GX,gy,GZ,929*PX,9.1,gm)
+    import numpy as np
+    d=np.load(T+'archtop.npz'); K=110; AT=(8.22,4.14,1.58)
+    for k,ro,me_,co in(('lacquer',.3,0,.9),('dark',.8,0,0),('board',.55,0,0),('plastic',.32,0,.25),('amber',.24,0,.7),('metal',.24,1,0)):
+        me=bpy.data.meshes.new(k); me.from_pydata([(AT[0]+x/K,AT[1]+y/K,AT[2]+z/K) for x,y,z in d[k+'_p'].tolist()],[],d[k+'_i'].tolist())
+        at=me.color_attributes.new('c','FLOAT_COLOR','POINT'); c=d[k+'_c'].astype('f4'); at.data.foreach_set('color',np.hstack([c,np.ones((len(c),1),'f4')]).ravel())
+        for q in me.polygons: q.use_smooth=True
+        me.normals_split_custom_set_from_vertices(d[k+'_n'].astype('f4').tolist())
+        m=mat('at_'+k,rough=ro,metal=me_,coat=co); nt=m.node_tree; q=nt.nodes.new('ShaderNodeVertexColor'); q.layer_name='c'; nt.links.new(q.outputs[0],nt.nodes['Principled BSDF'].inputs['Base Color']); m.node_tree.nodes['Principled BSDF'].inputs['Coat Roughness'].default_value=.08
+        add(bpy.data.objects.new(k,me),m)
+    for x,nz,r,y in((GX,GZ+(2775-478)*PX,.285,gy),(AT[0],AT[2]+884/K,.3,AT[1]-.12)):
+        box(x,4.3,nz-.12,.3,.32,.45,hang,.03)
+        for q in(-1,1): tube([(x+q*.05,4.4,nz),(x+q*(r-.015),4.25,nz-.05),(x+q*r,y-.1,nz-.04),(x+q*r,y-.17,nz+.05)],.04,RUB)
     # ---- cables: guitar to the floor, floor to the amp's input, amp to cab
     if CABLES:
         for o in bpy.data.objects:

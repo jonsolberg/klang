@@ -1,6 +1,6 @@
 # The pictures
 
-The amps, pedals and meter in `img/` are 3D models rendered with Blender. The guitars are pictures by Jon Solberg (`tex/guitar.png`, `tex/guitar2.png`). To make them again (about 35 minutes on two cores):
+The amps, pedals and meter in `img/` are 3D models rendered with Blender. The red guitar is a picture (`tex/guitar.png`) and the archtop a 3D model (`tex/archtop.npz`, made by `pack_archtop.py`), both by Jon Solberg. To make them again (about 35 minutes on two cores):
 
     pip install bpy numpy pillow playwright
     bash all.sh

@@ -4,6 +4,7 @@
 <head>
 <meta charset="utf-8">
 <title>Klang tone matcher</title>
+<meta name="description" content="Listens to an isolated guitar and suggests a Line 6 HX Stomp preset with a similar tone. With a test bench for the HX Stomp, Strymon Iridium and TONEX One.">
 <meta name="claude:search" content="Klang listens to an isolated guitar recording and suggests HX Stomp blocks and settings with a similar tone. You load a recording, set up the pedal, record yourself playing the same part, and it corrects the settings. Drawn like a chart recorder's paper strip. A guitar tone matcher and preset maker.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -47,7 +48,7 @@ header{padding-top:32px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px
 .stage .at{--o:1.180cqw;--t:max(2px,.17cqw);--h:#14100c}
 .plate{position:absolute;right:46.4%;top:80.7%;padding:3px 11px 4px;font-size:15px;font-weight:600;color:#1d1408;background:linear-gradient(178deg,#e4c98c,#b48f4a 55%,#cfae69);border-radius:2px;box-shadow:0 1px 0 #fff6 inset,0 -1px 0 #0005 inset,0 2px 4px #000a;text-shadow:0 1px 0 #ffffff59;white-space:nowrap}
 /* pedals on the rug, seen from above */
-.rug{position:relative;background:url(img/rug.webp?v=12) 50% 0/480px;padding-block:26px 30px;isolation:isolate}
+.rug{position:relative;background:url(img/rug.webp?v=13) 50% 0/480px;padding-block:26px 30px;isolation:isolate}
 .rug::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(var(--bg),#0a121400 90px calc(100% - 90px),var(--bg)),linear-gradient(90deg,#0a1214d9,#0a121400 26% 70%,#0a1214e6),radial-gradient(60% 80% at 38% 20%,#ffd9a01f,#0000)}
 .pedals{display:flex;flex-direction:row-reverse;justify-content:center;gap:calc(var(--u)*.42);--u:min(104px,calc((100vw - 24px)/8.6))}.pedals.three{--u:min(104px,calc((100vw - 24px)/12))}
 .pedal{position:relative;flex:none;width:calc(var(--u)*2.9);height:calc(var(--u)*5);--o:calc(var(--u)*.235);--t:max(2.5px,calc(var(--u)*.030));--h:#1b1510}.pedal.eq{width:calc(var(--u)*4.1)}.pedal.reverb{--h:#f3efe4}
@@ -60,7 +61,7 @@ header{padding-top:32px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px
 .note{margin-top:22px;color:var(--soft);font-size:16px}.note p{max-width:78ch}.note p+p{margin-top:6px}a{color:inherit}
 @media(max-width:820px){.desk{grid-template-columns:1fr;gap:26px}.meter{order:3}}
 @media(max-width:700px){.pedals,.pedals.three{flex-direction:column;align-items:center;gap:0;--u:min(100px,calc(100vw/4.95))}}
-@media(max-width:930px){.stage{left:calc(50% - var(--W)*.55)}}
+@media(max-width:930px){.stage{left:calc(50% - var(--W)*.56)}}
 @media(max-width:640px){.w{padding-inline:16px}header{padding-top:22px}header p{font-size:17px}.room{--W:297vw}.stage{left:calc(50% - var(--W)*.40417)}.stage .tape{font-size:13px}.plate{font-size:13px}.photo{-webkit-mask:linear-gradient(transparent,#000 9%,#000 88%,transparent);mask:linear-gradient(transparent,#000 9%,#000 88%,transparent)}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -73,7 +74,7 @@ header{padding-top:32px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px
 <section class="a"><h2>The recording</h2><p id="tinfo"></p>
 <div class="row"><label class="file go"><input type="file" id="tfile" accept="audio/*">Load the guitar</label><span><label for="tfrom">from</label><input type="number" id="tfrom" min="0" step="1" value="0"><label for="tlen">s, for</label><input type="number" id="tlen" min="5" max="120" step="1" value="30">s</span></div>
 <p class="soft">Pick a stretch you can play yourself.</p></section>
-<section class="meter" aria-live="polite"><span class="vu" aria-hidden="true"><img src="img/meter.webp?v=12" width="988" height="715" alt=""><i><b id="needle"></b></i></span><b id="far"></b></section>
+<section class="meter" aria-live="polite"><span class="vu" aria-hidden="true"><img src="img/meter.webp?v=13" width="988" height="715" alt=""><i><b id="needle"></b></i></span><b id="far"></b></section>
 <section class="b"><h2>You through the pedal</h2><p id="hinfo">Set up the rig below and play the same part.</p>
 <div class="row"><button id="rec" class="go">Record</button><label class="file"><input type="file" id="hfile" accept="audio/*">Load a file</label><select id="dev" aria-label="Sound input"><option value="">Default input</option></select></div>
 <p class="soft">Choose the HX Stomp as input. The sound stays on this device.</p></section>
@@ -81,7 +82,7 @@ header{padding-top:32px;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px
 <div id="says" role="status"></div>
 <div class="top"><h2 id="rname"></h2><button id="undo" disabled>Undo the last correction</button></div>
 </div>
-<div class="room"><div class="stage"><div class="photo"><img src="img/room.webp?v=12" alt=""><img class="gear" id="gear" alt="" hidden></div><img id="leads" src="img/cables.webp?v=12" alt=""><div id="amp"></div></div></div>
+<div class="room"><div class="stage"><div class="photo"><img src="img/room.webp?v=13" alt=""><img class="gear" id="gear" alt="" hidden></div><img id="leads" src="img/cables.webp?v=13" alt=""><div id="amp"></div></div></div>
 <div class="rug"><svg id="cords" aria-hidden="true"></svg><div class="pedals" id="pedals"></div></div>
 <div class="end w">
 <ul class="why" id="why"></ul>
@@ -115,7 +116,7 @@ const LOOK = { 'US Deluxe Nrm': 'us', 'Essex A30': 'essex', 'Brit Plexi Brt': 'p
 function controls(b, was, fresh) {
   return Object.entries(b.params).filter(([, v]) => typeof v !== 'boolean').map(([k, v], i) => {
     const w = was && !fresh ? was[k] : undefined, moved = w !== undefined && w !== v, cls = moved ? ' moved' : '', name = `<span class="off">${esc(NAME(k))} </span>`, val = b.type === 'eq' ? (v > 0 ? '+' : '') + v.toFixed(1) : UNIT(k, v);
-    if (b.type === 'eq') { const y = q => (28.5 - q * .8125).toFixed(2) + '%', x = EQX(i).toFixed(2) + '%'; return `<div>${moved ? `<i class="ghost" style="left:${x};top:${y(w)}"></i>` : ''}<i class="cap${cls}" style="left:${x};top:${y(v)};--f:${moved ? y(w) : y(v)}"><img src="img/cap.webp?v=12" alt=""></i><span class="tape${moved ? ' new' : ''}" style="left:${x};top:49.7%">${name}${esc(val)}</span></div>`; }
+    if (b.type === 'eq') { const y = q => (28.5 - q * .8125).toFixed(2) + '%', x = EQX(i).toFixed(2) + '%'; return `<div>${moved ? `<i class="ghost" style="left:${x};top:${y(w)}"></i>` : ''}<i class="cap${cls}" style="left:${x};top:${y(v)};--f:${moved ? y(w) : y(v)}"><img src="img/cap.webp?v=13" alt=""></i><span class="tape${moved ? ' new' : ''}" style="left:${x};top:49.7%">${name}${esc(val)}</span></div>`; }
     const s = SPOT[b.type], a = q => (-135 + 270 * Math.max(0, Math.min(1, k === 'Time' ? q / 1.3 : q))).toFixed(1) + 'deg', p = s.k(i), t = s.v(i);
     return `<div class="at${cls}" style="left:${p[0].toFixed(2)}%;top:${p[1]}%">${moved ? `<i class="was" style="--r:${a(w)}"></i>` : ''}<i class="hand" style="--r:${a(v)};--f:${moved ? a(w) : a(v)}"></i></div><span class="tape${moved || fresh ? ' new' : ''}" style="left:${t[0].toFixed(2)}%;top:${t[1]}%">${name}${esc(val)}</span>`;
   }).join('');
@@ -140,10 +141,10 @@ function draw() {
   $('needle').style.transform = `rotate(${-56 + Math.min(10.4, c ? c.balance : 10.4) * 11.2}deg)`;
   $('rname').textContent = recipe.round ? `Round ${recipe.round}: turn what's marked` : 'Start with this rig';
   const old = b => before && before.blocks.find(q => q.type === b.type), swap = b => { const q = old(b); return !!q && q.model !== b.model; }, set = b => controls(b, (old(b) || {}).params, swap(b));
-  const g = $('gear'), look = amp && LOOK[amp.name]; if (look) { if (!g.src.endsWith(`/${look}.webp?v=12`)) g.src = `img/${look}.webp?v=12`; g.hidden = false; } else g.hidden = true;
+  const g = $('gear'), look = amp && LOOK[amp.name]; if (look) { if (!g.src.endsWith(`/${look}.webp?v=13`)) g.src = `img/${look}.webp?v=13`; g.hidden = false; } else g.hidden = true;
   $('amp').innerHTML = (amp ? `<h3 class="off">${esc(amp.name)}</h3>${set(amp)}${swap(amp) ? '<span class="tape new" style="left:51.5%;top:21.2%">New amp</span>' : ''}` : '') + (cab ? `<h3 class="plate">${esc(cab.name)}</h3>` : '');
   const pedals = recipe.blocks.filter(b => b !== amp && b !== cab); $('pedals').classList.toggle('three', pedals.length > 2);
-  $('pedals').innerHTML = pedals.map(b => `<section class="pedal ${esc(b.type)}"><h3 class="off">${esc(b.name)}</h3><img src="img/${esc(b.type)}.webp?v=12" alt=""><img class="plug l" src="img/plugl.webp?v=12" alt=""><img class="plug r" src="img/plugr.webp?v=12" alt="">${set(b)}</section>`).join('');
+  $('pedals').innerHTML = pedals.map(b => `<section class="pedal ${esc(b.type)}"><h3 class="off">${esc(b.name)}</h3><img src="img/${esc(b.type)}.webp?v=13" alt=""><img class="plug l" src="img/plugl.webp?v=13" alt=""><img class="plug r" src="img/plugr.webp?v=13" alt="">${set(b)}</section>`).join('');
   cords(); $('why').innerHTML = recipe.blocks.map(b => `<li><b>${esc(b.name)}</b>${esc(b.why)}</li>`).join('');
   $('undo').disabled = !past.length;
 }
