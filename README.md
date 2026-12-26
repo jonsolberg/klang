@@ -6,7 +6,7 @@ Listens to an isolated guitar and suggests a **Line 6 HX Stomp** preset with a s
 
 You see the rig as it would stand in the room: amp, cab and pedals, with every knob where it should be. After a correction, what to turn is marked. Save it as an `.hlx` preset, or set it by hand.
 
-Experimental: tested with real guitar through simulated amps, not yet on a real pedal.
+Tested with real guitar through simulated amps, not yet on a real pedal.
 
 ## Use
 
