@@ -24,9 +24,21 @@ node klang.js serve
 
 Play the **same part** as the recording when you correct. Other notes change the sound more than the amp does.
 
-## Test bench
+## Klang Bench
 
-**[Klang Bench](https://jonsolberg.github.io/klang/bench.html)** plays a dry guitar through an HX Stomp, Strymon Iridium or TONEX One, checks that every control works, and records training data. Use Chrome or Edge on a computer. It has simulated pedals too.
+Klang has only been tested on simulated amps. **[Klang Bench](https://jonsolberg.github.io/klang/bench.html)** is the tool for finding out if it also works on a real pedal. You don't need it to use Klang.
+
+It plays a recorded guitar through the pedal, turns the knobs over MIDI or USB, and listens to what comes back:
+
+1. **Sound path:** does the sound come back, how loud and how late?
+2. **Repeats:** does the same setting sound the same every time?
+3. **Controls:** does every knob change the sound?
+4. **Sounds:** records every amp or preset once.
+5. **Find a hidden sound:** the real test. Klang has to find a secret setting just by listening.
+
+**Save report** gives a file with the results. The bench can also record the pedal at random settings, as material for improving Klang later.
+
+Works with HX Stomp, Strymon Iridium and TONEX One, in Chrome or Edge on a computer. No pedal? Press **Simulated pedal** to see how it works.
 
 ## In your own program
 
